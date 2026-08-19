@@ -75,6 +75,15 @@ unsigned long long Platform_get_timestamp_ms_epoch();
 unsigned long long Platform_get_timestamp_ms_monotonic();
 
 /**
+ * \brief   Block the calling thread for the given duration
+ * \param   delay_ms
+ *          Duration to wait, in milliseconds
+ * \note    Unlike a busy-wait loop on \ref Platform_get_timestamp_ms_monotonic,
+ *          the platform implementation is expected to yield the CPU while waiting
+ */
+void Platform_delay_ms(unsigned int delay_ms);
+
+/**
  * \brief  Call at the beginning of a locked section to send a request
  * \Note   It is up to the platform implementation to see if
  *         this lock must be implemented or not. If all the requests

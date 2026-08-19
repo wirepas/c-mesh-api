@@ -434,6 +434,7 @@ int WPC_Int_initialize(const char * port_name, unsigned long bitrate)
     dsap_init();
 
     m_last_successful_answer_ts = Platform_get_timestamp_ms_monotonic();
+    m_timeout_no_answer_ms = DEFAULT_MAX_POLL_FAIL_DURATION_MS;
 
     LOGI("WPC initialized\n");
     return 0;
@@ -441,6 +442,7 @@ int WPC_Int_initialize(const char * port_name, unsigned long bitrate)
 
 void WPC_Int_close(void)
 {
+    m_timeout_no_answer_ms = 0;
     Platform_close();
 
     Serial_close();

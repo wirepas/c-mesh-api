@@ -20,7 +20,7 @@
     })
     
 /**
- * \brief   Get the minimum value between two parameters  
+ * \brief   Get the minimum value between two parameters
  * \param   a First value to compare
  * \param   b Second value to compare
  * \return  The lowest value between a and b
