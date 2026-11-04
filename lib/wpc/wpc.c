@@ -463,6 +463,114 @@ app_res_e WPC_set_management_key_pair(const wpc_key_pair_t * key_pair)
 }
 
 
+// Valid provisioning methods: the values of provisioning_method_e on the
+// node side. The node rejects any other value with attribute write result 4.
+static bool is_valid_provisioning_method(uint8_t method)
+{
+    return method == 0 || method == 1 || method == 3 || method == 7;
+}
+
+// Clear memory that held key material, in a way the compiler cannot drop
+// as a dead store.
+static void secure_wipe(void * p, size_t len)
+{
+    volatile uint8_t * v = (volatile uint8_t *) p;
+    while (len--)
+    {
+        *v++ = 0;
+    }
+}
+
+app_res_e WPC_set_provisioning_config(const wpc_provisioning_config_t * config)
+{
+    if (config == NULL
+        || !is_valid_provisioning_method(config->method)
+        || config->uid_len < 1
+        || config->uid_len > WPC_PROVISIONING_UID_MAX_LEN)
+    {
+        return APP_RES_INVALID_VALUE;
+    }
+
+    // Serialize the attribute VALUE through the wire struct (csap.h):
+    // fixed fields + the variable-length UID.
+    _Static_assert(sizeof(provisioning_config_req_pl_t) ==
+                       37 + C_PROVISIONING_UID_MAX_LEN,
+                   "provisioning wire layout drift");
+    _Static_assert(WPC_PROVISIONING_UID_MAX_LEN ==
+                       C_PROVISIONING_UID_MAX_LEN,
+                   "host API and wire UID lengths disagree");
+    provisioning_config_req_pl_t req;
+    req.method = config->method;
+    req.retries = config->retries;
+    uint16_encode_le(config->timeout_s, (uint8_t *) &req.timeout_s);
+    memcpy(req.encryption_key,
+           config->encryption_key, sizeof(req.encryption_key));
+    memcpy(req.authentication_key,
+           config->authentication_key, sizeof(req.authentication_key));
+    req.uid_len = config->uid_len;
+    memcpy(req.uid, config->uid, config->uid_len);
+
+    int res = csap_attribute_write_request(
+        C_PROVISIONING_CONFIG_ID,
+        sizeof(req) - sizeof(req.uid) + config->uid_len,
+        (const uint8_t *) &req);
+
+    secure_wipe(&req, sizeof(req));
+
+    return convert_error_code(ATT_WRITE_ERROR_CODE_LUT, res);
+}
+
+app_res_e WPC_get_provisioning_config(wpc_provisioning_config_read_t * config)
+{
+    if (config == NULL)
+    {
+        return APP_RES_INVALID_VALUE;
+    }
+
+    // Read the attribute VALUE into the wire struct (csap.h): fixed
+    // fields + the variable-length UID. The read returns the actual
+    // attribute length.
+    _Static_assert(sizeof(provisioning_config_resp_pl_t) ==
+                       7 + C_PROVISIONING_UID_MAX_LEN,
+                   "provisioning read wire layout drift");
+    provisioning_config_resp_pl_t resp;
+    uint8_t length;
+
+    int res = csap_attribute_read_request_vlen(C_PROVISIONING_CONFIG_ID,
+                                               sizeof(resp),
+                                               &length,
+                                               (uint8_t *) &resp);
+    if (res != 0)
+    {
+        // Transport failure (negative) or attribute read result code
+        return convert_error_code(ATT_READ_ERROR_CODE_LUT, res);
+    }
+
+    // Validate the whole response before touching the caller's struct:
+    // fixed fields, then exactly uid_len UID bytes.
+    const size_t fixed_len = sizeof(resp) - sizeof(resp.uid);
+    if (length < fixed_len
+        || resp.uid_len == 0
+        || resp.uid_len > WPC_PROVISIONING_UID_MAX_LEN
+        || length != fixed_len + resp.uid_len)
+    {
+        LOGE("Malformed provisioning config (length %u, uid_len %u)\n",
+             length,
+             resp.uid_len);
+        return APP_RES_INTERNAL_ERROR;
+    }
+
+    config->method = resp.method;
+    config->retries = resp.retries;
+    config->timeout_s = uint16_decode_le((const uint8_t *) &resp.timeout_s);
+    config->key_crc16 = uint16_decode_le((const uint8_t *) &resp.key_crc16);
+    config->uid_len = resp.uid_len;
+    memcpy(config->uid, resp.uid, resp.uid_len);
+
+    return APP_RES_OK;
+}
+
+
 /* Error code LUT for app_config read */
 static const app_res_e APP_CONFIG_READ_ERROR_CODE_LUT[] = {
     APP_RES_OK,            // 0
