@@ -236,30 +236,28 @@ TEST_F(WpcGeneralTestStackOff, testSettingAppConfigData)
 
 TEST_F(WpcGeneralTestStackOff, testSettingAccesCycleRange)
 {
-    if (GetProfile() == NodeStackProfile::DECT_NR) {
-        GTEST_SKIP() << "Low energy mode and setting access cycle ranges is not supported on the current profile.";
-    }
+    ASSERT_EQ(APP_RES_OK, WPC_set_role(APP_ROLE_SINK | APP_ROLE_OPTION_LL));
 
-    ASSERT_EQ(APP_RES_OK, WPC_set_role(APP_ROLE_SINK));
+    const uint16_t RANGE_MIN = 0;
+    const uint16_t RANGE_MAX = 0;
 
-    const uint16_t RANGE_MIN = 2000;
-    const uint16_t RANGE_MAX = 4000;
-
-    ASSERT_EQ(APP_RES_OK, WPC_set_access_cycle_range(RANGE_MIN, RANGE_MAX));
+    ASSERT_NE(APP_RES_OK, WPC_set_access_cycle_range(RANGE_MIN, RANGE_MAX));
 
     {
-        uint16_t min, max;
+        uint16_t min = RANGE_MIN;
+        uint16_t max = RANGE_MAX;
         ASSERT_EQ(APP_RES_OK, WPC_get_access_cycle_range(&min, &max));
-        ASSERT_EQ(RANGE_MIN, min);
-        ASSERT_EQ(RANGE_MAX, max);
+        ASSERT_NE(RANGE_MIN, min);
+        ASSERT_NE(RANGE_MAX, max);
     }
+}
 
-    {
-        uint16_t min, max = 0;
-        ASSERT_EQ(APP_RES_OK, WPC_get_access_cycle_limits(&min, &max));
-        ASSERT_NE(0, min);
-        ASSERT_NE(0, max);
-    }
+TEST_F(WpcGeneralTestStackOff, testGettingAccesCycleLimits)
+{
+    uint16_t min, max = 0;
+    ASSERT_EQ(APP_RES_OK, WPC_get_access_cycle_limits(&min, &max));
+    ASSERT_NE(0, min);
+    ASSERT_NE(0, max);
 }
 
 TEST_F(WpcGeneralTestStackOn, testReadMSAPAttributes)
