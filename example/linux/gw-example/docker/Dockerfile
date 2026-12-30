@@ -1,6 +1,9 @@
-FROM alpine:3 AS builder
+FROM python:3.10-alpine AS builder
 
 RUN apk add --no-cache gcc cmake make paho-mqtt-c-dev musl-dev linux-headers
+# For the nanopb generator: same versions as .github/workflows/generate_protos.yml
+# (nanopb 0.4.8 does not support the recent versions of protobuf)
+RUN pip install --no-cache-dir protobuf==3.20.3 grpcio-tools==1.48.2 "setuptools<81"
 
 RUN adduser --disabled-password wirepas
 

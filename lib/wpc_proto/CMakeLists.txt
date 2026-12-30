@@ -15,7 +15,7 @@ target_compile_definitions(protobuf-nanopb-static PUBLIC
     PB_ENABLE_MALLOC=1
 )
 
-# Generate the code in the build folder. gen/generated_protos is only for the makefiles
+# Generate the code in the build folder
 include(${CMAKE_CURRENT_LIST_DIR}/proto_files.cmake)
 wpc_proto_prepare_files(${CMAKE_CURRENT_BINARY_DIR}/proto_files PROTO_FILES)
 set(NANOPB_GENERATE_CPP_STANDALONE OFF)

@@ -84,6 +84,10 @@ lib: $(TARGET_LIB)
 clean:
 	$(call CLEAN)
 
+# Generated proto headers (empty without proto_api_support): needed before compiling,
+# and everything is compiled again if they change
+$(OBJECTS): $(GENERATED_HEADERS)
+
 $(BUILDPREFIX)%.o: $(SOURCEPREFIX)%.c
 	$(call COMPILE,$@,$<)
 
