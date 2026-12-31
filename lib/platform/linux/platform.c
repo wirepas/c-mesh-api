@@ -18,6 +18,25 @@
 #include "reassembly.h"
 #include "wpc_proto.h"
 
+// Defined here and not in util.h, to avoid conflicts with the macros of Zephyr
+#ifndef MAX
+#define MAX(a, b)                                                              \
+    ({                                                                         \
+        __typeof__(a) _a = (a);                                                \
+        __typeof__(b) _b = (b);                                                \
+        _a > _b ? _a : _b;                                                     \
+    })
+#endif
+
+#ifndef MIN
+#define MIN(a, b)                                                              \
+    ({                                                                         \
+        __typeof__(a) _a = (a);                                                \
+        __typeof__(b) _b = (b);                                                \
+        _a < _b ? _a : _b;                                                     \
+    })
+#endif
+
 // Maximum number of indication to be retrieved from a single poll
 #define MAX_NUMBER_INDICATION 30U
 
