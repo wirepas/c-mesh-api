@@ -33,6 +33,9 @@ CFLAGS  += -D_REENTRANT
 # Test app needs some platform abstraction (It is a hack as not really part of lib API)
 CFLAGS  += -I$(MESH_LIB_FOLDER)platform
 
+# For pb.h of nanopb
+CFLAGS  += -I$(MESH_LIB_FOLDER)wpc_proto/deps/nanopb
+
 # Main app
 SOURCES := $(SOURCEPREFIX)test_main.cpp
 

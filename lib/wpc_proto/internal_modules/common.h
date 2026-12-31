@@ -10,9 +10,6 @@
 #include "wpc.h"
 #include "wpc_proto.h"
 
-/* Return the size of a struct member */
-#define member_size(type, member) (sizeof( ((type *)0)->member ))
-
 /* Set the max of strings stored (including), should match values defined in proto files */
 #define GATEWAY_ID_MAX_SIZE 32
 #define GATEWAY_MODEL_MAX_SIZE 64

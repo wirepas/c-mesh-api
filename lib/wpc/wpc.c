@@ -10,7 +10,7 @@
 #include "csap.h"
 #include "dsap.h"
 #include "msap.h"
-#include "pb.h"  // For PB_STATIC_ASSERT
+#include "pb.h"  // For PB_LITTLE_ENDIAN_8BIT
 #include "util.h"
 
 #include "wpc.h"  // For DEFAULT_BITRATE
@@ -1279,7 +1279,10 @@ app_res_e WPC_get_config_data_item_list(uint16_t *const endpoints,
             return APP_RES_INTERNAL_ERROR;
         }
 
-        PB_STATIC_ASSERT(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, WPC_ONLY_LITTLE_ENDIAN_SUPPORTED)
+        // Endpoints are little endian in the frame: they can be copied as is
+#ifndef PB_LITTLE_ENDIAN_8BIT
+#    error "Only little endian is supported"
+#endif
         memcpy(endpoints,
                &response.endpoints_list,
                response.amount_endpoints * 2);
