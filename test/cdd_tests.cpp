@@ -1,4 +1,5 @@
 #include "wpc_test.hpp"
+#include "pb.h"  // For the packed structures
 #include <gtest/gtest.h>
 #include <algorithm>
 #include <cstring>
@@ -52,13 +53,15 @@ protected:
         ASSERT_EQ(APP_RES_OK, WPC_do_factory_reset());
     }
 
-    struct __attribute__((__packed__)) CddScratchpadDataItem
+    PB_PACKED_STRUCT_START
+    struct pb_packed CddScratchpadDataItem
     {
         uint8_t seq;
         uint16_t crc;
         uint8_t action;
         uint8_t param;
     };
+    PB_PACKED_STRUCT_END
 
     inline const static uint8_t non_optional_item_count = 3;
 

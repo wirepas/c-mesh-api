@@ -44,7 +44,7 @@ static bool onDataReceived(const uint8_t * bytes,
          src_addr,
          dst_addr);
 
-    if (num_bytes > member_size(wp_PacketReceivedEvent_payload_t, bytes))
+    if (num_bytes > pb_membersize(wp_PacketReceivedEvent_payload_t, bytes))
     {
         LOGE("Message received too big");
         return false;

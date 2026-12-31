@@ -41,6 +41,11 @@ add_executable(${CMAKE_PROJECT_NAME}
     ${CMAKE_CURRENT_LIST_DIR}/cdd_tests.cpp
 )
 
+# For pb.h of nanopb
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    ${WPC_LIB_DIR}/wpc_proto/deps/nanopb
+)
+
 target_link_libraries(${CMAKE_PROJECT_NAME}
     GTest::gtest
     wpc

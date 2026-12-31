@@ -134,7 +134,7 @@ static app_role_t convert_role_to_app_format(wp_NodeRole * proto_role)
 
 static void convert_role_to_proto_format(app_role_t role, wp_NodeRole * proto_role)
 {
-    PB_STATIC_ASSERT(member_size(wp_NodeRole, flags) >= (2 * sizeof(wp_NodeRole_RoleFlags)), TOO_MANY_ROLE_FLAGS)
+    PB_STATIC_ASSERT(pb_membersize(wp_NodeRole, flags) >= (2 * sizeof(wp_NodeRole_RoleFlags)), TOO_MANY_ROLE_FLAGS)
 
     pb_size_t flags_count = 0;
     proto_role->role = GET_BASE_ROLE(role);
@@ -326,10 +326,10 @@ static void fill_target_and_action(wp_TargetScratchpadAndAction * target_and_act
 
 static void fill_sink_read_config(wp_SinkReadConfig * config_p)
 {
-    PB_STATIC_ASSERT(   member_size(wp_AppConfigData_app_config_data_t, bytes)
-                     >= member_size(msap_app_config_data_write_req_pl_t, app_config_data),
+    PB_STATIC_ASSERT(   pb_membersize(wp_AppConfigData_app_config_data_t, bytes)
+                     >= pb_membersize(msap_app_config_data_write_req_pl_t, app_config_data),
                      APP_CONFIG_DATA_TOO_SMALL)
-    PB_STATIC_ASSERT(member_size(wp_SinkReadConfig, sink_id) >= SINK_ID_MAX_SIZE, SINK_READ_CONFIG_TOO_SMALL)
+    PB_STATIC_ASSERT(pb_membersize(wp_SinkReadConfig, sink_id) >= SINK_ID_MAX_SIZE, SINK_READ_CONFIG_TOO_SMALL)
 
     uint8_t status = m_sink_config.StackStatus;
 
@@ -407,7 +407,7 @@ static void fill_sink_read_config(wp_SinkReadConfig * config_p)
         if (WPC_get_app_config_data(&seq,
                                     &diag_data_interval,
                                     config_p->app_config.app_config_data.bytes,
-                                    member_size(wp_AppConfigData_app_config_data_t, bytes))
+                                    pb_membersize(wp_AppConfigData_app_config_data_t, bytes))
             != APP_RES_OK)
         {
             LOGE("Cannot get App config data from node\n");
@@ -423,8 +423,8 @@ static void fill_status_event(wp_StatusEvent * status_event_p,
                                  wp_OnOffState state,
                                  pb_size_t config_count)
 {
-    PB_STATIC_ASSERT(member_size(wp_StatusEvent, gw_model) >= GATEWAY_MODEL_MAX_SIZE, GATEWAY_MODEL_TOO_BIG)
-    PB_STATIC_ASSERT(member_size(wp_StatusEvent, gw_version) >= GATEWAY_VERSION_MAX_SIZE, GATEWAY_VERSION_TOO_BIG)
+    PB_STATIC_ASSERT(pb_membersize(wp_StatusEvent, gw_model) >= GATEWAY_MODEL_MAX_SIZE, GATEWAY_MODEL_TOO_BIG)
+    PB_STATIC_ASSERT(pb_membersize(wp_StatusEvent, gw_version) >= GATEWAY_VERSION_MAX_SIZE, GATEWAY_VERSION_TOO_BIG)
 
     *status_event_p = (wp_StatusEvent){
         .version = GW_PROTO_MESSAGE_VERSION,
@@ -433,7 +433,7 @@ static void fill_status_event(wp_StatusEvent * status_event_p,
         .has_gw_model = (strlen(Common_get_gateway_model()) != 0),
         .has_gw_version = (strlen(Common_get_gateway_version()) != 0),
         .has_max_scratchpad_size = true,
-        .max_scratchpad_size = member_size(wp_UploadScratchpadReq_scratchpad_t, bytes)
+        .max_scratchpad_size = pb_membersize(wp_UploadScratchpadReq_scratchpad_t, bytes)
     };
 
     // Add current config for online node
@@ -960,7 +960,7 @@ app_proto_res_e Proto_config_handle_get_gateway_info_request(wp_GetGwInfoReq * r
     resp->info.implemented_api_version = GW_PROTO_API_VERSION;
 
     resp->info.has_max_scratchpad_size = true,
-    resp->info.max_scratchpad_size = member_size(wp_UploadScratchpadReq_scratchpad_t, bytes);
+    resp->info.max_scratchpad_size = pb_membersize(wp_UploadScratchpadReq_scratchpad_t, bytes);
 
     return APP_RES_PROTO_OK;
 }

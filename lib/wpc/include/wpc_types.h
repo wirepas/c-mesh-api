@@ -108,7 +108,7 @@ PB_PACKED_STRUCT_END
 
 // Make sure each member of the payload union has a size representable by the
 // payload_length field
-PB_STATIC_ASSERT(sizeof(((wpc_frame_t*)0)->payload) <= UINT8_MAX, WPC_FRAME_PAYLOAD_TOO_BIG)
+PB_STATIC_ASSERT(pb_membersize(wpc_frame_t, payload) <= UINT8_MAX, WPC_FRAME_PAYLOAD_TOO_BIG)
 
 // Size of a given frame
 #define FRAME_SIZE(__frame_ptr__) ((__frame_ptr__)->payload_length + 3)
