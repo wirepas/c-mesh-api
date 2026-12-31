@@ -18,24 +18,31 @@
 #include "reassembly.h"
 #include "wpc_proto.h"
 
-// Defined here and not in util.h, to avoid conflicts with the macros of Zephyr
-#ifndef MAX
+/**
+ * \brief   Get the maximum value between two parameters
+ * \param   a First value to compare
+ * \param   b Second value to compare
+ * \return  The highest value between a and b
+ */
 #define MAX(a, b)                                                              \
     ({                                                                         \
         __typeof__(a) _a = (a);                                                \
         __typeof__(b) _b = (b);                                                \
         _a > _b ? _a : _b;                                                     \
     })
-#endif
-
-#ifndef MIN
+    
+/**
+ * \brief   Get the minimum value between two parameters
+ * \param   a First value to compare
+ * \param   b Second value to compare
+ * \return  The lowest value between a and b
+ */
 #define MIN(a, b)                                                              \
     ({                                                                         \
         __typeof__(a) _a = (a);                                                \
         __typeof__(b) _b = (b);                                                \
         _a < _b ? _a : _b;                                                     \
     })
-#endif
 
 // Maximum number of indication to be retrieved from a single poll
 #define MAX_NUMBER_INDICATION 30U
