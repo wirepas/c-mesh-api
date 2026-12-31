@@ -59,25 +59,25 @@ app_proto_res_e WPC_Proto_initialize(const char * port_name,
                                      const char * gateway_version,
                                      const char * sink_id)
 {
-    _Static_assert(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_GetConfigsResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
-    _Static_assert(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_GetGwInfoResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
-    _Static_assert(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_SetConfigResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
-    _Static_assert(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_SendPacketResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
-    _Static_assert(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_GetScratchpadStatusResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
-    _Static_assert(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_ProcessScratchpadResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
-    _Static_assert(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_SetScratchpadTargetAndActionResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
-    _Static_assert(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_UploadScratchpadResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_GetConfigsResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_GetGwInfoResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_SetConfigResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_SendPacketResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_GetScratchpadStatusResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_ProcessScratchpadResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_SetScratchpadTargetAndActionResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_RESPONSE_SIZE >= (wp_UploadScratchpadResp_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
                    
-    _Static_assert(WPC_PROTO_MAX_EVENTSTATUS_SIZE >= (wp_StatusEvent_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
-                   "Max proto size too low");
+    PB_STATIC_ASSERT(WPC_PROTO_MAX_EVENTSTATUS_SIZE >= (wp_StatusEvent_size + WPC_PROTO_GENERIC_MESSAGE_OVERHEAD),
+                     MAX_PROTO_SIZE_TOO_LOW)
 
     Common_init(gateway_id, gateway_model, gateway_version, sink_id);
 

@@ -10,6 +10,7 @@
 #include "csap.h"
 #include "dsap.h"
 #include "msap.h"
+#include "pb.h"  // For PB_STATIC_ASSERT
 #include "util.h"
 
 #include "wpc.h"  // For DEFAULT_BITRATE
@@ -1278,7 +1279,7 @@ app_res_e WPC_get_config_data_item_list(uint16_t *const endpoints,
             return APP_RES_INTERNAL_ERROR;
         }
 
-        _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "");
+        PB_STATIC_ASSERT(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, WPC_ONLY_LITTLE_ENDIAN_SUPPORTED)
         memcpy(endpoints,
                &response.endpoints_list,
                response.amount_endpoints * 2);
