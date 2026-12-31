@@ -5,7 +5,6 @@ WPC_PROTO_MODULE = $(SOURCEPREFIX)wpc_proto/
 GENERATED_PROTOS_FOLDER := $(BUILDPREFIX)generated_protos/
 BACKEND_PROTOS_FOLDER := $(WPC_PROTO_MODULE)deps/backend-apis/gateway_to_backend/protocol_buffers_files/
 PROTO_OPTIONS_FOLDER := $(WPC_PROTO_MODULE)proto_options/
-NANO_PB_FOLDER := $(WPC_PROTO_MODULE)deps/nanopb/
 INTERNAL_MODULES := $(WPC_PROTO_MODULE)internal_modules/
 
 SOURCES += $(WPC_PROTO_MODULE)wpc_proto.c
@@ -19,7 +18,6 @@ SOURCES += $(INTERNAL_MODULES)proto_otap.c
 # nanopb: gives NANOPB_DIR, NANOPB_CORE (runtime sources) and PROTOC
 include $(NANO_PB_FOLDER)extra/nanopb.mk
 
-CFLAGS += -I$(NANOPB_DIR)
 CFLAGS += -DPB_ENABLE_MALLOC=1
 SOURCES += $(NANOPB_CORE)
 
