@@ -15,29 +15,32 @@
 #define ATTRIBUTE_UTIL_H_
 
 #include <stdint.h>
+#include "pb.h"
 
 // Maximum number of bytes in an attribute
 #define MAX_ATTRIBUTE_SIZE 40
 
-typedef struct __attribute__((__packed__))
+PB_PACKED_STRUCT_START
+typedef struct pb_packed
 {
     uint16_t attribute_id;
     uint8_t attribute_length;
     uint8_t attribute_value[MAX_ATTRIBUTE_SIZE];
 } attribute_write_req_pl_t;
 
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint16_t attribute_id;
 } attribute_read_req_pl_t;
 
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint8_t result;
     uint16_t attribute_id;
     uint8_t attribute_length;
     uint8_t attribute_value[MAX_ATTRIBUTE_SIZE];
 } attribute_read_conf_pl_t;
+PB_PACKED_STRUCT_END
 
 /**
  * \brief    Request to write an attribute to the stack

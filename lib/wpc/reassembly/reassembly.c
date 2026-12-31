@@ -11,6 +11,7 @@
 #include "reassembly.h"
 #include "uthash.h"
 #include "utlist.h"
+#include "pb.h"
 
 #include "platform.h"
 
@@ -26,11 +27,13 @@
 #define uthash_free(ptr, sz) Platform_free(ptr, sz)
 
 // Packed struct as used as a key
-typedef struct __attribute__((__packed__))
+PB_PACKED_STRUCT_START
+typedef struct pb_packed
 {
     uint32_t src_add;
     uint16_t packet_id;
 } packet_key_t;
+PB_PACKED_STRUCT_END
 
 typedef struct internal_fragment_t
 {

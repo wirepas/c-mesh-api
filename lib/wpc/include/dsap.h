@@ -10,6 +10,7 @@
 #include <stdbool.h>
 #include "wpc.h"
 #include "wpc_constants.h"
+#include "pb.h"
 
 // Fragment offset: Lowest 12 bits
 #define DSAP_FRAG_LENGTH_MASK 0x0fff
@@ -17,7 +18,8 @@
 // Last fragment: Highest bit
 #define DSAP_FRAG_LAST_FLAG_MASK 0x8000
 
-typedef struct __attribute__((__packed__))
+PB_PACKED_STRUCT_START
+typedef struct pb_packed
 {
     uint16_t pdu_id;
     uint8_t src_endpoint;
@@ -29,7 +31,7 @@ typedef struct __attribute__((__packed__))
     uint8_t apdu[MAX_APDU_DSAP_SIZE];
 } dsap_data_tx_req_pl_t;
 
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint16_t pdu_id;
     uint8_t src_endpoint;
@@ -42,7 +44,7 @@ typedef struct __attribute__((__packed__))
     uint8_t apdu[MAX_APDU_DSAP_SIZE];
 } dsap_data_tx_tt_req_pl_t;
 
-typedef struct __attribute__ ((__packed__))
+typedef struct pb_packed
 {
     uint16_t    pdu_id;
     uint8_t     src_endpoint;
@@ -57,7 +59,7 @@ typedef struct __attribute__ ((__packed__))
     uint8_t     apdu[MAX_APDU_DSAP_SIZE];
 } dsap_data_tx_frag_req_pl_t;
 
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint8_t indication_status;
     uint16_t pdu_id;
@@ -68,7 +70,7 @@ typedef struct __attribute__((__packed__))
     uint8_t result;
 } dsap_data_tx_ind_pl_t;
 
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint8_t indication_status;
     uint32_t src_add;
@@ -81,7 +83,7 @@ typedef struct __attribute__((__packed__))
     uint8_t apdu[MAX_APDU_DSAP_SIZE];
 } dsap_data_rx_ind_pl_t;
 
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint8_t indication_status;
     uint32_t src_add;
@@ -96,12 +98,13 @@ typedef struct __attribute__((__packed__))
     uint8_t apdu[MAX_APDU_DSAP_SIZE];
 } dsap_data_rx_frag_ind_pl_t;
 
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint16_t pdu_id;
     uint8_t result;
     uint8_t capacity;
 } dsap_data_tx_conf_pl_t;
+PB_PACKED_STRUCT_END
 
 /**
  * \brief   Function for sending data to the network

@@ -205,7 +205,7 @@ typedef struct
 } app_message_t;
 
 // structure to hold security key pair
-typedef struct __attribute__((packed))
+typedef struct
 {
     struct
     {

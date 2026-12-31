@@ -8,6 +8,7 @@
 
 #include <stdint.h>
 #include "wpc_constants.h"
+#include "pb.h"
 #include "attribute.h"
 
 /* Attributes ID */
@@ -38,10 +39,12 @@
 #define C_MANAGEMENT_KEY_PAIR_ID 27
 
 
-typedef struct __attribute__((__packed__))
+PB_PACKED_STRUCT_START
+typedef struct pb_packed
 {
     uint32_t reset_key;
 } csap_factory_reset_req_pl_t;
+PB_PACKED_STRUCT_END
 
 /**
  * \brief    Request to write a configuration attribute to the stack

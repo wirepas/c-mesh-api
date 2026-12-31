@@ -13,8 +13,18 @@
 #include "msap.h"
 #include "attribute.h"
 #include "wpc_constants.h"
+#include "pb.h"
 
-typedef struct __attribute__((__packed__))
+// For nanopb, packing is only an optimization: its macros can be empty. Here, the
+// structures are the frames exchanged with the node, so they must really be packed.
+PB_STATIC_ASSERT(sizeof(attribute_read_conf_pl_t) == 4 + MAX_ATTRIBUTE_SIZE, WPC_STRUCT_NOT_PACKED)
+
+// Written as is in the node: must stay without padding. Not declared with pb_packed,
+// to keep the public API (wpc.h) independent of nanopb.
+PB_STATIC_ASSERT(sizeof(wpc_key_pair_t) == 33, WPC_KEY_PAIR_NOT_PACKED)
+
+PB_PACKED_STRUCT_START
+typedef struct pb_packed
 {
     uint8_t indication_status;
 } generic_ind_pl_t;
@@ -22,7 +32,7 @@ typedef struct __attribute__((__packed__))
 /**
  * Payload definition for confirm primitives
  */
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint8_t result;
 } sap_generic_conf_pl_t;
@@ -30,7 +40,7 @@ typedef struct __attribute__((__packed__))
 /**
  * Payload definition for response primitives
  */
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     uint8_t result;
 } sap_resp_pl_t;
@@ -38,7 +48,7 @@ typedef struct __attribute__((__packed__))
 /*
  * Frame type definition
  */
-typedef struct __attribute__((__packed__))
+typedef struct pb_packed
 {
     // Id of the primitive
     uint8_t primitive_id;
@@ -94,10 +104,11 @@ typedef struct __attribute__((__packed__))
         sap_resp_pl_t sap_response_payload;
     } payload;
 } wpc_frame_t;
+PB_PACKED_STRUCT_END
 
 // Make sure each member of the payload union has a size representable by the
 // payload_length field
-_Static_assert(sizeof(((wpc_frame_t*)0)->payload) <= UINT8_MAX, "");
+PB_STATIC_ASSERT(sizeof(((wpc_frame_t*)0)->payload) <= UINT8_MAX, WPC_FRAME_PAYLOAD_TOO_BIG)
 
 // Size of a given frame
 #define FRAME_SIZE(__frame_ptr__) ((__frame_ptr__)->payload_length + 3)
