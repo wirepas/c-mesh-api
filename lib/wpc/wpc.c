@@ -647,9 +647,7 @@ app_res_e WPC_stop_stack(void)
         // Active wait of 500ms to avoid a systematic timeout
         // at each reboot. If status is asked immediately,
         // stack cannot answer
-        unsigned long long end_wait = Platform_get_timestamp_ms_monotonic() + 500;
-        while (Platform_get_timestamp_ms_monotonic() < end_wait)
-            ;
+        Platform_delay_ms(500);
 
         // A stop of the stack will reboot the device
         // Wait for the stack to be up again

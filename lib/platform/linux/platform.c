@@ -327,6 +327,12 @@ unsigned long long Platform_get_timestamp_ms_monotonic()
     return ((unsigned long long) spec.tv_sec) * 1000 + (spec.tv_nsec) / 1000 / 1000;
 }
 
+/*---------------------------------------------------------------------------*/
+void Platform_delay_ms(unsigned int delay_ms)
+{
+    usleep(delay_ms * 1000.0);
+}
+
 void * Platform_malloc(size_t size)
 {
     LOGD("M: %d\n", size);
