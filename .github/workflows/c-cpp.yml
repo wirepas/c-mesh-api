@@ -65,7 +65,7 @@ jobs:
           cmake --build cbuild
       working-directory: example/linux/proto-api
     - name: install needed packages libpaho-mqtt
-      run: sudo apt-get update && sudo apt-get install -y libpaho-mqtt-dev
+      run: sudo apt-get update && sudo apt-get install -y libpaho-mqtt-dev libgtest-dev
     - name: build gateway example
       run: |
           cmake -S . -B cbuild

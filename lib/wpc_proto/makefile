@@ -26,9 +26,10 @@ PROTO_NAMES := config_message data_message error generic_message otap_message wp
 PROTO_FILES := $(PROTO_NAMES:%=$(GENERATED_PROTOS_FOLDER)%.proto)
 PROTO_OPTIONS := $(wildcard $(PROTO_OPTIONS_FOLDER)*.options)
 GENERATED_HEADERS := $(PROTO_NAMES:%=$(GENERATED_PROTOS_FOLDER)%.pb.h)
+GENERATED_SOURCES := $(PROTO_NAMES:%=$(GENERATED_PROTOS_FOLDER)%.pb.c)
 
 CFLAGS += -I$(GENERATED_PROTOS_FOLDER)
-SOURCES += $(PROTO_NAMES:%=$(GENERATED_PROTOS_FOLDER)%.pb.c)
+SOURCES += $(GENERATED_SOURCES)
 
 # Prepare the proto files: shorter package name for shorter generated names
 $(GENERATED_PROTOS_FOLDER)%.proto: $(BACKEND_PROTOS_FOLDER)%.proto
@@ -48,4 +49,4 @@ $(GENERATED_PROTOS_FOLDER)%.pb.c $(GENERATED_PROTOS_FOLDER)%.pb.h: $(PROTO_FILES
 		--nanopb_out=$(GENERATED_PROTOS_FOLDER) $(GENERATED_PROTOS_FOLDER)$*.proto
 
 # Do not delete them as intermediate files
-.SECONDARY: $(PROTO_FILES) $(GENERATED_HEADERS)
+.SECONDARY: $(PROTO_FILES) $(GENERATED_HEADERS) $(GENERATED_SOURCES)

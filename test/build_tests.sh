@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests of the makefiles and of the CMake files of the library. They work on a
-# copy of the sources. The Python packages of the nanopb generator are needed:
+# copy of the sources. Google Test must be installed (libgtest-dev), and the Python
+# packages of the nanopb generator:
 #   pip install -r lib/wpc_proto/tools/requirements.txt
 
 set -u
@@ -85,7 +86,9 @@ check "make: all the files are generated again" \
 library_error_is_detected()
 {
     echo '#error "Changed source"' >> "${ROOT}/lib/wpc/slip.c"
-    ! make -C "${ROOT}/test" build/meshAPIunitTest
+    # Not any error: it must be the one added above
+    make -C "${ROOT}/test" build/meshAPIunitTest 2>&1 | tee "${WORK_FOLDER}/error"
+    grep -q "Changed source" "${WORK_FOLDER}/error"
 }
 check "make: build of the unit tests" make -C "${ROOT}/test" build/meshAPIunitTest
 check "make: library built again for the unit tests" library_error_is_detected
