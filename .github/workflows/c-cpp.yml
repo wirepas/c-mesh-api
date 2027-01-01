@@ -15,6 +15,12 @@ jobs:
       uses: actions/checkout@v4
       with:
         submodules: true
+    - name: install python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    - name: install requirements of the nanopb generator
+      run: pip install -r lib/wpc_proto/tools/requirements.txt
     - name: make example
       run: make
       working-directory: example
@@ -29,6 +35,9 @@ jobs:
     - name: make test
       run: make
       working-directory: test
+    - name: run tests without device
+      run: make check
+      working-directory: test
 
   build-with-cmake:
 
@@ -39,6 +48,12 @@ jobs:
       uses: actions/checkout@v4
       with:
         submodules: true
+    - name: install python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    - name: install requirements of the nanopb generator
+      run: pip install -r lib/wpc_proto/tools/requirements.txt
     - name: build example
       run: |
           cmake -S . -B cbuild
@@ -50,7 +65,7 @@ jobs:
           cmake --build cbuild
       working-directory: example/linux/proto-api
     - name: install needed packages libpaho-mqtt
-      run: sudo apt-get update && sudo apt-get install -y libpaho-mqtt-dev
+      run: sudo apt-get update && sudo apt-get install -y libpaho-mqtt-dev libgtest-dev
     - name: build gateway example
       run: |
           cmake -S . -B cbuild
@@ -58,7 +73,13 @@ jobs:
       working-directory: example/linux/gw-example
     - name: build test
       run: |
-          cmake -S . -B cbuild
+          cmake -S . -B cbuild -DWPC_BUILD_PROTO_API=ON
           cmake --build cbuild
+      working-directory: test
+    - name: run tests without device
+      run: ./cbuild/meshAPIunitTest
+      working-directory: test
+    - name: run tests of the build files
+      run: ./build_tests.sh
       working-directory: test
 

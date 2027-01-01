@@ -324,6 +324,13 @@ void dsap_data_rx_frag_indication_handler(dsap_data_rx_frag_ind_pl_t * payload,
                 payload->full_packet_id,
                 payload->fragment_offset_flag & DSAP_FRAG_LENGTH_MASK);
 
+    if (payload->apdu_length > MAX_APDU_DSAP_SIZE)
+    {
+        LOGE("Rx fragment: wrong apdu length %u (max %u)\n",
+             payload->apdu_length, MAX_APDU_DSAP_SIZE);
+        return;
+    }
+
     frag = (reassembly_fragment_t) {
         .src_add = payload->src_add,
         .packet_id = payload->full_packet_id,
@@ -342,6 +349,9 @@ void dsap_data_rx_frag_indication_handler(dsap_data_rx_frag_ind_pl_t * payload,
         if (!reassembly_get_full_message(payload->src_add, payload->full_packet_id, reassembly_buffer, &full_size))
         {
             LOGE("Cannot get full packet that was supposed to be full\n");
+            // Buffer content is not valid: do not deliver it. Skipping the GC
+            // below is fine, it runs again with the next fragment
+            return;
         }
 
         // Full packet received
@@ -403,6 +413,13 @@ void dsap_data_rx_indication_handler(dsap_data_rx_ind_pl_t * payload,
          internal_travel_time,
          payload->dest_endpoint,
          timestamp_ms_epoch);
+
+    if (payload->apdu_length > MAX_APDU_DSAP_SIZE)
+    {
+        LOGE("Rx data: wrong apdu length %u (max %u)\n",
+             payload->apdu_length, MAX_APDU_DSAP_SIZE);
+        return;
+    }
 
 #ifdef REGISTER_DATA_PER_ENDPOINT
     cb = data_cb_table[payload->dest_endpoint];

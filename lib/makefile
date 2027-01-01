@@ -28,6 +28,10 @@ SOURCES :=
 # Add Api header (including logger)
 CFLAGS  += -Iapi/
 
+# nanopb: pb.h is used for the packed structures, even without the proto API
+NANO_PB_FOLDER := $(SOURCEPREFIX)wpc_proto/deps/nanopb/
+CFLAGS  += -I$(NANO_PB_FOLDER)
+
 # Include platform module sources
 include platform/makefile
 
@@ -83,6 +87,10 @@ lib: $(TARGET_LIB)
 .PHONY: clean
 clean:
 	$(call CLEAN)
+
+# Generated proto headers (empty without proto_api_support): needed before compiling,
+# and everything is compiled again if they change
+$(OBJECTS): $(GENERATED_HEADERS)
 
 $(BUILDPREFIX)%.o: $(SOURCEPREFIX)%.c
 	$(call COMPILE,$@,$<)

@@ -41,16 +41,55 @@ add_executable(${CMAKE_PROJECT_NAME}
     ${CMAKE_CURRENT_LIST_DIR}/cdd_tests.cpp
 )
 
+# For pb.h of nanopb
+target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
+    ${WPC_LIB_DIR}/wpc_proto/deps/nanopb
+)
+
 target_link_libraries(${CMAKE_PROJECT_NAME}
     GTest::gtest
     wpc
 )
 
+# Tests of the internal modules of the library, which don't need any device
+set(UNIT_TEST_NAME meshAPIunitTest)
+add_executable(${UNIT_TEST_NAME}
+    ${CMAKE_CURRENT_LIST_DIR}/unit_slip_tests.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/unit_dsap_tests.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/unit_no_answer_tests.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/unit_reassembly_tests.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/unit_platform_tests.cpp
+)
+target_include_directories(${UNIT_TEST_NAME} PRIVATE
+    $<TARGET_PROPERTY:wpc,INCLUDE_DIRECTORIES>
+)
+target_link_libraries(${UNIT_TEST_NAME}
+    GTest::gtest_main
+    wpc
+)
+
+# The proto API needs the generator of nanopb: only with -DWPC_BUILD_PROTO_API=ON
+if(WPC_BUILD_PROTO_API)
+    target_sources(${UNIT_TEST_NAME} PRIVATE
+        ${CMAKE_CURRENT_LIST_DIR}/unit_proto_config_tests.cpp
+    )
+    target_include_directories(${UNIT_TEST_NAME} PRIVATE
+        $<TARGET_PROPERTY:wpc_proto,INCLUDE_DIRECTORIES>
+    )
+    target_link_libraries(${UNIT_TEST_NAME} wpc_proto)
+endif()
+
 include(GoogleTest)
 gtest_discover_tests(${CMAKE_PROJECT_NAME})
+gtest_discover_tests(${UNIT_TEST_NAME} TEST_PREFIX unit.)
 
 target_compile_options(wpc                   PRIVATE ${TEST_EXTRA_CFLAGS})
 target_compile_options(wpc_platform          PRIVATE ${TEST_EXTRA_CFLAGS})
 target_compile_options(${CMAKE_PROJECT_NAME} PRIVATE ${TEST_EXTRA_CFLAGS})
+target_compile_options(${UNIT_TEST_NAME}     PRIVATE ${TEST_EXTRA_CFLAGS})
+if(WPC_BUILD_PROTO_API)
+    target_compile_options(wpc_proto         PRIVATE ${TEST_EXTRA_CFLAGS})
+endif()
 target_link_options(${CMAKE_PROJECT_NAME} PRIVATE ${TEST_EXTRA_LDFLAGS})
+target_link_options(${UNIT_TEST_NAME}     PRIVATE ${TEST_EXTRA_LDFLAGS})
 

@@ -23,6 +23,11 @@ MAIN_APP := meshAPItest
 
 TARGET_APP := $(BUILDPREFIX)$(MAIN_APP)
 
+# Tests of the internal modules of the library, which don't need any device
+UNIT_APP := meshAPIunitTest
+
+TARGET_UNIT_APP := $(BUILDPREFIX)$(UNIT_APP)
+
 # Add Api header
 CFLAGS  += -I$(MESH_LIB_FOLDER)api
 # Add pthtread lib as needed by Mesh Lib
@@ -32,6 +37,9 @@ CFLAGS  += -D_REENTRANT
 
 # Test app needs some platform abstraction (It is a hack as not really part of lib API)
 CFLAGS  += -I$(MESH_LIB_FOLDER)platform
+
+# For pb.h of nanopb
+CFLAGS  += -I$(MESH_LIB_FOLDER)wpc_proto/deps/nanopb
 
 # Main app
 SOURCES := $(SOURCEPREFIX)test_main.cpp
@@ -47,6 +55,21 @@ SOURCES += $(SOURCEPREFIX)wpc_test.cpp \
 OBJECTS := $(patsubst $(SOURCEPREFIX)%,                     \
                   $(BUILDPREFIX)%,                          \
                   $(SOURCES:.cpp=.o))
+
+# Unit tests (the one of the proto API is only built with CMake)
+UNIT_SOURCES := $(SOURCEPREFIX)unit_slip_tests.cpp \
+	$(SOURCEPREFIX)unit_dsap_tests.cpp \
+	$(SOURCEPREFIX)unit_no_answer_tests.cpp \
+	$(SOURCEPREFIX)unit_reassembly_tests.cpp \
+	$(SOURCEPREFIX)unit_platform_tests.cpp
+
+UNIT_OBJECTS := $(patsubst $(SOURCEPREFIX)%,                \
+                  $(BUILDPREFIX)%,                          \
+                  $(UNIT_SOURCES:.cpp=.o))
+
+# Internal headers of the library
+$(UNIT_OBJECTS): CFLAGS += -I$(MESH_LIB_FOLDER)wpc/include
+$(TARGET_UNIT_APP): LDFLAGS := -lgtest_main $(LDFLAGS)
 
 # Functions
 
@@ -83,14 +106,19 @@ endif
 .PHONY: all
 all: app
 
-app: $(TARGET_APP)
+app: $(TARGET_APP) $(TARGET_UNIT_APP)
+
+# Run the tests which don't need any device
+.PHONY: check
+check: $(TARGET_UNIT_APP)
+	$(TARGET_UNIT_APP)
 
 .PHONY: clean
 clean:
 	$(call CLEAN)
 	make -C $(MESH_LIB_FOLDER) clean
 
-$(MESH_LIB):
+$(MESH_LIB): FORCE
 	make -C $(MESH_LIB_FOLDER)
 
 $(BUILDPREFIX)%.o: $(SOURCEPREFIX)%.cpp
@@ -98,3 +126,9 @@ $(BUILDPREFIX)%.o: $(SOURCEPREFIX)%.cpp
 
 $(BUILDPREFIX)$(MAIN_APP): $(OBJECTS) $(MESH_LIB)
 	$(call LINK,$@,$^)
+
+$(TARGET_UNIT_APP): $(UNIT_OBJECTS) $(MESH_LIB)
+	$(call LINK,$@,$^)
+
+# Special rule to force other rule to run every time
+FORCE:

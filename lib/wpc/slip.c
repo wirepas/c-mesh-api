@@ -93,7 +93,7 @@ static uint16_t crc_fromBuffer(uint8_t * buf, uint32_t len)
  */
 static uint32_t slip_decode_buffer(uint8_t * buffer, uint32_t len)
 {
-    uint8_t write = 0;
+    uint32_t write = 0;
     uint32_t read;
     for (read = 0; read < len; read++)
     {
@@ -101,6 +101,11 @@ static uint32_t slip_decode_buffer(uint8_t * buffer, uint32_t len)
         if (current == ESC_SLIP_OCTET)
         {
             read++;
+            if (read >= len)
+            {
+                // Nothing after the escape octet: the frame is truncated
+                break;
+            }
             current = (buffer[read] == END_SUBS_OCTET ? END_SLIP_OCTET : ESC_SLIP_OCTET);
         }
         buffer[write++] = current;
@@ -124,7 +129,7 @@ static uint32_t slip_decode_buffer(uint8_t * buffer, uint32_t len)
 static uint32_t
 slip_encode_buffer(uint8_t * buffer, uint32_t len, uint8_t * buffer_escaped, uint32_t len_escaped)
 {
-    uint8_t write = 0;
+    uint32_t write = 0;
     uint32_t read;
     for (read = 0; read < len; read++)
     {
@@ -152,6 +157,12 @@ int Slip_decode(uint8_t * buffer, uint32_t len)
     uint16_t crc, crc_from_frame;
 
     decoded_len = slip_decode_buffer(buffer, len);
+    if (decoded_len < 2)
+    {
+        LOGE("Frame too short to contain a CRC (size=%d)\n", decoded_len);
+        return WPC_INT_WRONG_CRC;
+    }
+
     /* Compute the crc with SLIP encoding removed */
     crc = crc_fromBuffer(buffer, decoded_len - 2);
     /* Get crc from frame */
@@ -301,7 +312,7 @@ int Slip_get_buffer(uint8_t * buffer, uint32_t len, uint16_t timeout_ms)
 #endif
             receiving_buffer[size] = read;
             size++;
-            if (size > sizeof(receiving_buffer))
+            if (size >= sizeof(receiving_buffer))
             {
                 LOGE("Receiving too much bytes from serial line %d vs %d\n",
                      size,
@@ -317,10 +328,18 @@ int Slip_get_buffer(uint8_t * buffer, uint32_t len, uint16_t timeout_ms)
 
     // Now, decode the frame
     decoded_size = Slip_decode(receiving_buffer, size);
-    if (decoded_size > 0 && (unsigned int) decoded_size <= len)
+    if (decoded_size < 0)
     {
-        memcpy(buffer, receiving_buffer, decoded_size);
+        return decoded_size;
     }
+
+    if ((unsigned int) decoded_size > len)
+    {
+        LOGE("Received frame is too big: %d vs %u\n", decoded_size, (unsigned int) len);
+        return WPC_INT_WRONG_BUFFER_SIZE;
+    }
+
+    memcpy(buffer, receiving_buffer, decoded_size);
     LOG_PRINT_BUFFER(buffer, decoded_size);
 
     LOGD("Out of Slip_get_buffer with size = %d\n", decoded_size);

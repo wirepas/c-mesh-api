@@ -18,6 +18,32 @@
 #include "reassembly.h"
 #include "wpc_proto.h"
 
+/**
+ * \brief   Get the maximum value between two parameters
+ * \param   a First value to compare
+ * \param   b Second value to compare
+ * \return  The highest value between a and b
+ */
+#define MAX(a, b)                                                              \
+    ({                                                                         \
+        __typeof__(a) _a = (a);                                                \
+        __typeof__(b) _b = (b);                                                \
+        _a > _b ? _a : _b;                                                     \
+    })
+    
+/**
+ * \brief   Get the minimum value between two parameters
+ * \param   a First value to compare
+ * \param   b Second value to compare
+ * \return  The lowest value between a and b
+ */
+#define MIN(a, b)                                                              \
+    ({                                                                         \
+        __typeof__(a) _a = (a);                                                \
+        __typeof__(b) _b = (b);                                                \
+        _a < _b ? _a : _b;                                                     \
+    })
+
 // Maximum number of indication to be retrieved from a single poll
 #define MAX_NUMBER_INDICATION 30U
 
@@ -325,6 +351,12 @@ unsigned long long Platform_get_timestamp_ms_monotonic()
     // Get timestamp in ms since epoch
     clock_gettime(CLOCK_MONOTONIC, &spec);
     return ((unsigned long long) spec.tv_sec) * 1000 + (spec.tv_nsec) / 1000 / 1000;
+}
+
+/*---------------------------------------------------------------------------*/
+void Platform_delay_ms(unsigned int delay_ms)
+{
+    usleep(delay_ms * 1000.0);
 }
 
 void * Platform_malloc(size_t size)

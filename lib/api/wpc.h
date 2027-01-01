@@ -205,7 +205,7 @@ typedef struct
 } app_message_t;
 
 // structure to hold security key pair
-typedef struct __attribute__((packed))
+typedef struct
 {
     struct
     {
@@ -258,6 +258,8 @@ void WPC_close(void);
  * \param   duration_s
  *          the maximum poll fail duration in seconds,
  *          zero equals forever
+ * \note    It can be called before \ref WPC_initialize. The value is kept after
+ *          \ref WPC_close
  * \return  Return code of the operation
  */
 app_res_e WPC_set_max_poll_fail_duration(unsigned int duration_s);

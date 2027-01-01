@@ -10,6 +10,7 @@
 #include "csap.h"
 #include "dsap.h"
 #include "msap.h"
+#include "pb.h"  // For PB_LITTLE_ENDIAN_8BIT
 #include "util.h"
 
 #include "wpc.h"  // For DEFAULT_BITRATE
@@ -647,9 +648,7 @@ app_res_e WPC_stop_stack(void)
         // Active wait of 500ms to avoid a systematic timeout
         // at each reboot. If status is asked immediately,
         // stack cannot answer
-        unsigned long long end_wait = Platform_get_timestamp_ms_monotonic() + 500;
-        while (Platform_get_timestamp_ms_monotonic() < end_wait)
-            ;
+        Platform_delay_ms(500);
 
         // A stop of the stack will reboot the device
         // Wait for the stack to be up again
@@ -1280,7 +1279,10 @@ app_res_e WPC_get_config_data_item_list(uint16_t *const endpoints,
             return APP_RES_INTERNAL_ERROR;
         }
 
-        _Static_assert(__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__, "");
+        // Endpoints are little endian in the frame: they can be copied as is
+#ifndef PB_LITTLE_ENDIAN_8BIT
+#    error "Only little endian is supported"
+#endif
         memcpy(endpoints,
                &response.endpoints_list,
                response.amount_endpoints * 2);
