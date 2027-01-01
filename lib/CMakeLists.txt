@@ -17,32 +17,23 @@ if(${WPC_PLATFORM} STREQUAL "linux")
 endif()
 
 if(WPC_BUILD_PROTO_API)
-    # The generator needs a python protobuf package which still has reflection.MakeClass().
-    # Use the python found in the PATH, as the scripts of nanopb do.
+    # Use the python found in the PATH, as the scripts of nanopb do
     if(CMAKE_HOST_WIN32)
         set(NANOPB_PYTHON python)
     else()
         set(NANOPB_PYTHON python3)
     endif()
     execute_process(
-        COMMAND ${NANOPB_PYTHON} -c "import google.protobuf as p; print(p.__version__); from google.protobuf import reflection; reflection.MakeClass"
-        RESULT_VARIABLE PROTOBUF_CHECK_RESULT
+        COMMAND ${NANOPB_PYTHON} ${CMAKE_CURRENT_LIST_DIR}/wpc_proto/tools/check_generator.py
+        RESULT_VARIABLE GENERATOR_CHECK_RESULT
         OUTPUT_VARIABLE PROTOBUF_PY_VERSION
-        ERROR_VARIABLE PROTOBUF_CHECK_ERROR
+        ERROR_VARIABLE GENERATOR_CHECK_ERROR
         OUTPUT_STRIP_TRAILING_WHITESPACE
     )
-    if(NOT PROTOBUF_CHECK_RESULT EQUAL 0)
-        if(PROTOBUF_PY_VERSION)
-            set(PROTOBUF_CHECK_REASON "python protobuf ${PROTOBUF_PY_VERSION} is not compatible with this version of nanopb")
-        else()
-            set(PROTOBUF_CHECK_REASON "the python protobuf package cannot be used")
-        endif()
+    if(NOT GENERATOR_CHECK_RESULT EQUAL 0)
         message(FATAL_ERROR
-            "Cannot generate the proto code: ${PROTOBUF_CHECK_REASON}.\n"
-            "Install the versions used by the CI, for example in a virtual environment:\n"
-            "  pip install protobuf==3.20.3 grpcio-tools==1.48.2\n"
-            "then delete the build folder and configure again.\n"
-            "${NANOPB_PYTHON}: ${PROTOBUF_CHECK_RESULT}\n${PROTOBUF_CHECK_ERROR}")
+            "${NANOPB_PYTHON}: ${GENERATOR_CHECK_RESULT}\n${GENERATOR_CHECK_ERROR}\n"
+            "Then delete the build folder and configure again.")
     endif()
     message(STATUS "Found python protobuf: ${PROTOBUF_PY_VERSION}")
 

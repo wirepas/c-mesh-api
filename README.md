@@ -44,10 +44,13 @@ need the Python packages of the nanopb generator and are only built with
 `WPC_BUILD_PROTO_API`:
 
 ```shell
+    pip install -r lib/wpc_proto/tools/requirements.txt
     cmake -B build_test -S test -DWPC_BUILD_PROTO_API=ON
     cmake --build build_test -j $(nproc)
     ./build_test/meshAPIunitTest
 ```
+
+The makefiles and the CMake files are tested with `test/build_tests.sh`.
 
 ### Running on nodes with different stack profiles
 Some tests might use values that should be different depending on the stack

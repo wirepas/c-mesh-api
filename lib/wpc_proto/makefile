@@ -38,9 +38,12 @@ $(GENERATED_PROTOS_FOLDER)%.proto: $(BACKEND_PROTOS_FOLDER)%.proto
 # The generic rule of nanopb.mk cannot be used: the files import each other, and
 # the options are in another folder. For the same reason, all are generated again
 # if one changes.
+# NANOPB_PB2_TEMP_DIR: otherwise, each generator creates the same missing file in the
+# sources of nanopb, and one can read it before the end of its creation by another one.
 $(GENERATED_PROTOS_FOLDER)%.pb.c $(GENERATED_PROTOS_FOLDER)%.pb.h: $(PROTO_FILES) $(PROTO_OPTIONS)
 	echo "  NANOPB $*.proto"
-	$(PROTOC) $(PROTOC_OPTS) -I$(GENERATED_PROTOS_FOLDER) \
+	python3 $(WPC_PROTO_MODULE)tools/check_generator.py > /dev/null
+	NANOPB_PB2_TEMP_DIR=$(GENERATED_PROTOS_FOLDER) $(PROTOC) $(PROTOC_OPTS) -I$(GENERATED_PROTOS_FOLDER) \
 		--nanopb_opt=-I$(PROTO_OPTIONS_FOLDER) \
 		--nanopb_out=$(GENERATED_PROTOS_FOLDER) $(GENERATED_PROTOS_FOLDER)$*.proto
 

@@ -9,6 +9,9 @@ set(WPC_PROTO_FOLDER ${CMAKE_CURRENT_LIST_DIR})
 #
 # Also defines NANOPB_DEPENDS, used by nanopb_generate_cpp(): the files import each other, and the
 # generated sizes include the ones of the imported messages. So all are generated again if one changes.
+#
+# And NANOPB_OPTIONS: nanopb_generate_cpp() already gives the folder of the options, but without
+# quotes. It is not found if its path contains a space.
 function(wpc_proto_prepare_files OUTPUT_FOLDER PROTO_FILES)
     set(BACKEND_PROTOS
         ${WPC_PROTO_FOLDER}/deps/backend-apis/gateway_to_backend/protocol_buffers_files)
@@ -38,4 +41,5 @@ function(wpc_proto_prepare_files OUTPUT_FOLDER PROTO_FILES)
 
     set(${PROTO_FILES} ${PREPARED_FILES} PARENT_SCOPE)
     set(NANOPB_DEPENDS ${ALL_DEPENDS} PARENT_SCOPE)
+    set(NANOPB_OPTIONS "\"-I${OUTPUT_FOLDER}\"" PARENT_SCOPE)
 endfunction()
