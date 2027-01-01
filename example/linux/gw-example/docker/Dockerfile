@@ -1,11 +1,12 @@
-FROM python:3.10-alpine AS builder
+# Not Alpine: there is no grpcio-tools package for Alpine on ARM
+FROM python:3.10-slim-bookworm AS builder
 
-RUN apk add --no-cache gcc cmake make paho-mqtt-c-dev musl-dev linux-headers
-# For the nanopb generator: same versions as .github/workflows/generate_protos.yml
-# (nanopb 0.4.8 does not support the recent versions of protobuf)
-RUN pip install --no-cache-dir protobuf==3.20.3 grpcio-tools==1.48.2 "setuptools<81"
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev cmake make libpaho-mqtt-dev
+# For the nanopb generator
+COPY lib/wpc_proto/tools/requirements.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
 
-RUN adduser --disabled-password wirepas
+RUN useradd --create-home wirepas
 
 USER wirepas
 
@@ -16,14 +17,13 @@ RUN cmake -S /home/wirepas/c-mesh-api/example/linux/gw-example -B build
 RUN cmake --build build
 
 # Build the final image
-FROM alpine:3
+FROM debian:bookworm-slim
 
 ARG GATEWAY_BUILD_SHA1=unset
 
-RUN adduser --disabled-password wirepas
-RUN addgroup wirepas dialout
+RUN useradd --create-home --groups dialout wirepas
 
-RUN apk add --no-cache paho-mqtt-c
+RUN apt-get update && apt-get install -y --no-install-recommends libpaho-mqtt1.3 && rm -rf /var/lib/apt/lists/*
 
 USER wirepas
 
