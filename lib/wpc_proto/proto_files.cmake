@@ -6,10 +6,14 @@ set(WPC_PROTO_FOLDER ${CMAKE_CURRENT_LIST_DIR})
 # wpc_proto_prepare_files(<output-folder> <proto-files-variable>)
 #   output-folder        = Folder (in the build tree) where the files are written
 #   proto-files-variable = Variable to define with the list of the prepared .proto files
+#
+# Also defines NANOPB_DEPENDS, used by nanopb_generate_cpp(): the files import each other, and the
+# generated sizes include the ones of the imported messages. So all are generated again if one changes.
 function(wpc_proto_prepare_files OUTPUT_FOLDER PROTO_FILES)
     set(BACKEND_PROTOS
         ${WPC_PROTO_FOLDER}/deps/backend-apis/gateway_to_backend/protocol_buffers_files)
     set(PREPARED_FILES)
+    set(ALL_DEPENDS)
 
     foreach(NAME config_message data_message error generic_message otap_message wp_global)
         set(PROTO ${BACKEND_PROTOS}/${NAME}.proto)
@@ -25,10 +29,13 @@ function(wpc_proto_prepare_files OUTPUT_FOLDER PROTO_FILES)
 
         if(EXISTS ${OPTIONS})
             configure_file(${OPTIONS} ${OUTPUT_FOLDER}/${NAME}.options COPYONLY)
+            list(APPEND ALL_DEPENDS ${OUTPUT_FOLDER}/${NAME}.options)
         endif()
 
         list(APPEND PREPARED_FILES ${OUTPUT_FOLDER}/${NAME}.proto)
+        list(APPEND ALL_DEPENDS ${OUTPUT_FOLDER}/${NAME}.proto)
     endforeach()
 
     set(${PROTO_FILES} ${PREPARED_FILES} PARENT_SCOPE)
+    set(NANOPB_DEPENDS ${ALL_DEPENDS} PARENT_SCOPE)
 endfunction()
