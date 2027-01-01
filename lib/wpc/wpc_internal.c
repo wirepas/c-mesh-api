@@ -442,8 +442,8 @@ int WPC_Int_initialize(const char * port_name, unsigned long bitrate)
 
 void WPC_Int_close(void)
 {
-    m_timeout_no_answer_ms = 0;
     Platform_close();
+    m_timeout_no_answer_ms = 0;
 
     Serial_close();
 }
