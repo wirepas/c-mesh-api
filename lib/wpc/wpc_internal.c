@@ -53,8 +53,11 @@
 // Last successful exchange with node
 static unsigned long long m_last_successful_answer_ts;
 
-// Max delay before exiting
+// Max delay before exiting. It can be set at any time, even before the initialization
 static unsigned int m_timeout_no_answer_ms = DEFAULT_MAX_POLL_FAIL_DURATION_MS;
+
+// The delay is only checked while the communication is open
+static bool m_no_answer_check_enabled = false;
 
 // Maximum transmission unit for a single PDU without segmentation
 static unsigned int m_mtu = DEFAULT_MTU_SIZE;
@@ -100,7 +103,7 @@ static int send_response_to_stack(uint8_t primitive_id, uint8_t frame_id, bool m
 static bool check_if_timeout_reached_locked()
 {
     // Check if it has failed for too long
-    if (m_timeout_no_answer_ms > 0)
+    if (m_no_answer_check_enabled && m_timeout_no_answer_ms > 0)
     {
         if ((Platform_get_timestamp_ms_monotonic() - m_last_successful_answer_ts) > m_timeout_no_answer_ms)
         {
@@ -435,7 +438,7 @@ int WPC_Int_initialize(const char * port_name, unsigned long bitrate)
     dsap_init();
 
     m_last_successful_answer_ts = Platform_get_timestamp_ms_monotonic();
-    m_timeout_no_answer_ms = DEFAULT_MAX_POLL_FAIL_DURATION_MS;
+    m_no_answer_check_enabled = true;
 
     LOGI("WPC initialized\n");
     return 0;
@@ -443,8 +446,10 @@ int WPC_Int_initialize(const char * port_name, unsigned long bitrate)
 
 void WPC_Int_close(void)
 {
+    // Still checked during the close: it ends the polling thread if the node
+    // does not answer anymore
     Platform_close();
-    m_timeout_no_answer_ms = 0;
+    m_no_answer_check_enabled = false;
 
     Serial_close();
 }

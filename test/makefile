@@ -58,7 +58,8 @@ OBJECTS := $(patsubst $(SOURCEPREFIX)%,                     \
 
 # Unit tests (the one of the proto API is only built with CMake)
 UNIT_SOURCES := $(SOURCEPREFIX)unit_slip_tests.cpp \
-	$(SOURCEPREFIX)unit_dsap_tests.cpp
+	$(SOURCEPREFIX)unit_dsap_tests.cpp \
+	$(SOURCEPREFIX)unit_no_answer_tests.cpp
 
 UNIT_OBJECTS := $(patsubst $(SOURCEPREFIX)%,                \
                   $(BUILDPREFIX)%,                          \

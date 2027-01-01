@@ -56,6 +56,7 @@ set(UNIT_TEST_NAME meshAPIunitTest)
 add_executable(${UNIT_TEST_NAME}
     ${CMAKE_CURRENT_LIST_DIR}/unit_slip_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/unit_dsap_tests.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/unit_no_answer_tests.cpp
 )
 target_include_directories(${UNIT_TEST_NAME} PRIVATE
     $<TARGET_PROPERTY:wpc,INCLUDE_DIRECTORIES>
