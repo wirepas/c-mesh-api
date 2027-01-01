@@ -301,7 +301,7 @@ int Slip_get_buffer(uint8_t * buffer, uint32_t len, uint16_t timeout_ms)
 #endif
             receiving_buffer[size] = read;
             size++;
-            if (size > sizeof(receiving_buffer))
+            if (size >= sizeof(receiving_buffer))
             {
                 LOGE("Receiving too much bytes from serial line %d vs %d\n",
                      size,

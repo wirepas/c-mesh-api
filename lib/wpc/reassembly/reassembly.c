@@ -107,6 +107,21 @@ static full_packet_t * create_packet_in_hash(uint32_t src_add, uint16_t packet_i
     return p;
 }
 
+static void release_packet(full_packet_t * full_packet_p)
+{
+    internal_fragment_t *f;
+    internal_fragment_t *tmp;
+
+    LL_FOREACH_SAFE(full_packet_p->head, f, tmp) {
+        Platform_free(f->bytes, f->size);
+        LL_DELETE(full_packet_p->head, f);
+        Platform_free(f, sizeof(internal_fragment_t));
+    }
+
+    HASH_DEL(m_packets, full_packet_p);
+    Platform_free(full_packet_p, sizeof(full_packet_t));
+}
+
 static bool add_fragment_to_full_packet(full_packet_t * full_packet_p, reassembly_fragment_t * frag_p)
 {
     internal_fragment_t * f;
@@ -208,7 +223,6 @@ static bool is_packet_full(full_packet_t * full_packet_p)
 static bool reassemble_full_packet(full_packet_t * full_packet_p, uint8_t * buffer_p, size_t * size)
 {
     internal_fragment_t *f;
-    internal_fragment_t *tmp;
     if (!full_packet_p->is_full)
     {
         // No need to call is_packet_full as is_full will not change without
@@ -219,25 +233,48 @@ static bool reassemble_full_packet(full_packet_t * full_packet_p, uint8_t * buff
 
     if (*size < full_packet_p->full_size)
     {
-        // Buffer is too small
+        // Buffer is too small: the packet can never be read, drop it
+        LOGE("Buffer too small, drop packet (Src=%u, ID=%u, buffer=%zu, full_size=%zu)\n",
+                        full_packet_p->key.src_add,
+                        full_packet_p->key.packet_id,
+                        *size,
+                        full_packet_p->full_size);
+        release_packet(full_packet_p);
+        m_is_queue_empty = (HASH_COUNT(m_packets) == 0);
+        *size = 0;
         return false;
     }
 
-    // Packet is full, copy each frag in final buffer and release
-    // alocated fragment
-    LL_FOREACH_SAFE(full_packet_p->head, f, tmp) {
+    // Completeness is only checked on the sum of fragment sizes, so a fragment
+    // ending past full_size (two "last" fragments, stale fragments of a previous
+    // packet with the same 12-bit id...) would be written out of the buffer.
+    // Such a packet will never be valid: drop it
+    LL_FOREACH(full_packet_p->head, f) {
+        if (f->offset + f->size > full_packet_p->full_size)
+        {
+            LOGE("Inconsistent fragment, drop packet (Src=%u, ID=%u, Off=%zu, size=%zu, full_size=%zu)\n",
+                            full_packet_p->key.src_add,
+                            full_packet_p->key.packet_id,
+                            f->offset,
+                            f->size,
+                            full_packet_p->full_size);
+            release_packet(full_packet_p);
+            m_is_queue_empty = (HASH_COUNT(m_packets) == 0);
+            *size = 0;
+            return false;
+        }
+    }
+
+    // Packet is full, copy each frag in final buffer
+    LL_FOREACH(full_packet_p->head, f) {
         memcpy(buffer_p + f->offset, f->bytes, f->size);
-        Platform_free(f->bytes, f->size);
-        LL_DELETE(full_packet_p->head, f);
-        Platform_free(f, sizeof(internal_fragment_t));
     }
 
     // update written size
     *size = full_packet_p->full_size;
 
-    // release also full packet struct form hash
-    HASH_DEL(m_packets, full_packet_p);
-    Platform_free(full_packet_p, sizeof(full_packet_t));
+    // release alocated fragments and full packet struct from hash
+    release_packet(full_packet_p);
 
     m_is_queue_empty = (HASH_COUNT(m_packets) == 0);
     return true;
@@ -330,16 +367,7 @@ void reassembly_garbage_collect()
                 LOGW("Fragmented message from src %u with id %u has no activity for more than %u s => delete it\n",
                     fp->key.src_add, fp->key.packet_id, m_fragment_max_duration_s);
 
-                internal_fragment_t *f, *tmp;
-                LL_FOREACH_SAFE(fp->head, f, tmp) {
-                    Platform_free(f->bytes, f->size);
-                    LL_DELETE(fp->head, f);
-                    Platform_free(f, sizeof(internal_fragment_t));
-                }
-
-                // release also full packet struct from hash
-                HASH_DEL(m_packets, fp);
-                Platform_free(fp, sizeof(full_packet_t));
+                release_packet(fp);
                 messages_removed ++;
             }
         }

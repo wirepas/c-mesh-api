@@ -342,6 +342,9 @@ void dsap_data_rx_frag_indication_handler(dsap_data_rx_frag_ind_pl_t * payload,
         if (!reassembly_get_full_message(payload->src_add, payload->full_packet_id, reassembly_buffer, &full_size))
         {
             LOGE("Cannot get full packet that was supposed to be full\n");
+            // Buffer content is not valid: do not deliver it. Skipping the GC
+            // below is fine, it runs again with the next fragment
+            return;
         }
 
         // Full packet received
