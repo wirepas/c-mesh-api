@@ -59,7 +59,8 @@ int Slip_send_buffer(uint8_t * buffer, uint32_t len);
  *          length of the provided buffer
  * \param   timeout_ms
  *          the timeout in millisecond to wait for data
- * \return  0 for success, -1 otherwise
+ * \return  the size of the received frame, or a negative value in case of error
+ *          (WPC_INT_WRONG_BUFFER_SIZE if the frame doesn't fit in the buffer)
  */
 int Slip_get_buffer(uint8_t * buffer, uint32_t len, uint16_t timeout_ms);
 
