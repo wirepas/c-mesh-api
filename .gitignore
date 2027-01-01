@@ -1,4 +1,7 @@
-**/*/build
+build/
+cbuild/
+.venv/
+.vscode/
 *.o
 *~
 *.flake8
