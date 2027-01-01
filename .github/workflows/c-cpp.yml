@@ -20,9 +20,7 @@ jobs:
       with:
         python-version: '3.10'
     - name: install requirements of the nanopb generator
-      run: |
-          pip install protobuf==3.20.3
-          pip install grpcio-tools==1.48.2
+      run: pip install -r lib/wpc_proto/tools/requirements.txt
     - name: make example
       run: make
       working-directory: example
@@ -55,9 +53,7 @@ jobs:
       with:
         python-version: '3.10'
     - name: install requirements of the nanopb generator
-      run: |
-          pip install protobuf==3.20.3
-          pip install grpcio-tools==1.48.2
+      run: pip install -r lib/wpc_proto/tools/requirements.txt
     - name: build example
       run: |
           cmake -S . -B cbuild
@@ -69,7 +65,7 @@ jobs:
           cmake --build cbuild
       working-directory: example/linux/proto-api
     - name: install needed packages libpaho-mqtt
-      run: sudo apt-get update && sudo apt-get install -y libpaho-mqtt-dev
+      run: sudo apt-get update && sudo apt-get install -y libpaho-mqtt-dev libgtest-dev
     - name: build gateway example
       run: |
           cmake -S . -B cbuild
@@ -82,5 +78,8 @@ jobs:
       working-directory: test
     - name: run tests without device
       run: ./cbuild/meshAPIunitTest
+      working-directory: test
+    - name: run tests of the build files
+      run: ./build_tests.sh
       working-directory: test
 

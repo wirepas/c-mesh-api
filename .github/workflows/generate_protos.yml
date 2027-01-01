@@ -34,8 +34,7 @@ jobs:
 
       - name: install requirements
         run: |
-          pip install protobuf==3.20.3
-          pip install grpcio-tools==1.48.2
+          pip install -r lib/wpc_proto/tools/requirements.txt
           # Do not use direct requirements.txt as version are not specified
           # pip install -r lib/wpc_proto/deps/nanopb/requirements.txt
 

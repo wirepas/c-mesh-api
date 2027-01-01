@@ -59,7 +59,9 @@ OBJECTS := $(patsubst $(SOURCEPREFIX)%,                     \
 # Unit tests (the one of the proto API is only built with CMake)
 UNIT_SOURCES := $(SOURCEPREFIX)unit_slip_tests.cpp \
 	$(SOURCEPREFIX)unit_dsap_tests.cpp \
-	$(SOURCEPREFIX)unit_no_answer_tests.cpp
+	$(SOURCEPREFIX)unit_no_answer_tests.cpp \
+	$(SOURCEPREFIX)unit_reassembly_tests.cpp \
+	$(SOURCEPREFIX)unit_platform_tests.cpp
 
 UNIT_OBJECTS := $(patsubst $(SOURCEPREFIX)%,                \
                   $(BUILDPREFIX)%,                          \
@@ -116,7 +118,7 @@ clean:
 	$(call CLEAN)
 	make -C $(MESH_LIB_FOLDER) clean
 
-$(MESH_LIB):
+$(MESH_LIB): FORCE
 	make -C $(MESH_LIB_FOLDER)
 
 $(BUILDPREFIX)%.o: $(SOURCEPREFIX)%.cpp
@@ -127,3 +129,6 @@ $(BUILDPREFIX)$(MAIN_APP): $(OBJECTS) $(MESH_LIB)
 
 $(TARGET_UNIT_APP): $(UNIT_OBJECTS) $(MESH_LIB)
 	$(call LINK,$@,$^)
+
+# Special rule to force other rule to run every time
+FORCE:

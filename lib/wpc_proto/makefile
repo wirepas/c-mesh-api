@@ -26,9 +26,10 @@ PROTO_NAMES := config_message data_message error generic_message otap_message wp
 PROTO_FILES := $(PROTO_NAMES:%=$(GENERATED_PROTOS_FOLDER)%.proto)
 PROTO_OPTIONS := $(wildcard $(PROTO_OPTIONS_FOLDER)*.options)
 GENERATED_HEADERS := $(PROTO_NAMES:%=$(GENERATED_PROTOS_FOLDER)%.pb.h)
+GENERATED_SOURCES := $(PROTO_NAMES:%=$(GENERATED_PROTOS_FOLDER)%.pb.c)
 
 CFLAGS += -I$(GENERATED_PROTOS_FOLDER)
-SOURCES += $(PROTO_NAMES:%=$(GENERATED_PROTOS_FOLDER)%.pb.c)
+SOURCES += $(GENERATED_SOURCES)
 
 # Prepare the proto files: shorter package name for shorter generated names
 $(GENERATED_PROTOS_FOLDER)%.proto: $(BACKEND_PROTOS_FOLDER)%.proto
@@ -38,11 +39,14 @@ $(GENERATED_PROTOS_FOLDER)%.proto: $(BACKEND_PROTOS_FOLDER)%.proto
 # The generic rule of nanopb.mk cannot be used: the files import each other, and
 # the options are in another folder. For the same reason, all are generated again
 # if one changes.
+# NANOPB_PB2_TEMP_DIR: otherwise, each generator creates the same missing file in the
+# sources of nanopb, and one can read it before the end of its creation by another one.
 $(GENERATED_PROTOS_FOLDER)%.pb.c $(GENERATED_PROTOS_FOLDER)%.pb.h: $(PROTO_FILES) $(PROTO_OPTIONS)
 	echo "  NANOPB $*.proto"
-	$(PROTOC) $(PROTOC_OPTS) -I$(GENERATED_PROTOS_FOLDER) \
+	python3 $(WPC_PROTO_MODULE)tools/check_generator.py > /dev/null
+	NANOPB_PB2_TEMP_DIR=$(GENERATED_PROTOS_FOLDER) $(PROTOC) $(PROTOC_OPTS) -I$(GENERATED_PROTOS_FOLDER) \
 		--nanopb_opt=-I$(PROTO_OPTIONS_FOLDER) \
 		--nanopb_out=$(GENERATED_PROTOS_FOLDER) $(GENERATED_PROTOS_FOLDER)$*.proto
 
 # Do not delete them as intermediate files
-.SECONDARY: $(PROTO_FILES) $(GENERATED_HEADERS)
+.SECONDARY: $(PROTO_FILES) $(GENERATED_HEADERS) $(GENERATED_SOURCES)

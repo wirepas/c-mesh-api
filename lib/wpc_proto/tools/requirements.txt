@@ -1,0 +1,7 @@
+# Python packages of the nanopb generator (nanopb 0.4.8)
+# reflection.MakeClass() was removed from the recent versions of protobuf
+protobuf==3.20.3
+grpcio==1.48.2
+grpcio-tools==1.48.2
+# pkg_resources was removed from the recent versions of setuptools
+setuptools<81
