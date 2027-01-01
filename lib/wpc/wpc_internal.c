@@ -138,7 +138,8 @@ static int send_request_locked(wpc_frame_t * request, wpc_frame_t * confirm, uin
     int confirm_size;
     int attempt = 0;
     uint8_t crc_request_retries = 0;
-    uint8_t buffer[MAX_FRAME_SIZE];
+    // Same size as the confirm it is copied to (CRC is removed by Slip_get_buffer)
+    uint8_t buffer[sizeof(wpc_frame_t)];
     wpc_frame_t * rec_confirm;
 
     LOGD("Send_request LOCK \n");
