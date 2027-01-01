@@ -37,6 +37,9 @@ jobs:
     - name: make test
       run: make
       working-directory: test
+    - name: run tests without device
+      run: make check
+      working-directory: test
 
   build-with-cmake:
 
@@ -74,7 +77,10 @@ jobs:
       working-directory: example/linux/gw-example
     - name: build test
       run: |
-          cmake -S . -B cbuild
+          cmake -S . -B cbuild -DWPC_BUILD_PROTO_API=ON
           cmake --build cbuild
+      working-directory: test
+    - name: run tests without device
+      run: ./cbuild/meshAPIunitTest
       working-directory: test
 
