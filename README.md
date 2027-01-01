@@ -38,6 +38,17 @@ WPC_BAUD_RATE should be set. For example:
     WPC_SERIAL_PORT=/dev/ttyACM0 WPC_BAUD_RATE=125000 ./build_test/meshAPItest
 ```
 
+### Tests without device
+The tests of `meshAPIunitTest` don't need any device. The ones of the proto API
+need the Python packages of the nanopb generator and are only built with
+`WPC_BUILD_PROTO_API`:
+
+```shell
+    cmake -B build_test -S test -DWPC_BUILD_PROTO_API=ON
+    cmake --build build_test -j $(nproc)
+    ./build_test/meshAPIunitTest
+```
+
 ### Running on nodes with different stack profiles
 Some tests might use values that should be different depending on the stack
 profile. The profile of the node can be specified with the

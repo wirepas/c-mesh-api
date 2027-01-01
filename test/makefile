@@ -23,6 +23,11 @@ MAIN_APP := meshAPItest
 
 TARGET_APP := $(BUILDPREFIX)$(MAIN_APP)
 
+# Tests of the internal modules of the library, which don't need any device
+UNIT_APP := meshAPIunitTest
+
+TARGET_UNIT_APP := $(BUILDPREFIX)$(UNIT_APP)
+
 # Add Api header
 CFLAGS  += -I$(MESH_LIB_FOLDER)api
 # Add pthtread lib as needed by Mesh Lib
@@ -50,6 +55,18 @@ SOURCES += $(SOURCEPREFIX)wpc_test.cpp \
 OBJECTS := $(patsubst $(SOURCEPREFIX)%,                     \
                   $(BUILDPREFIX)%,                          \
                   $(SOURCES:.cpp=.o))
+
+# Unit tests (the one of the proto API is only built with CMake)
+UNIT_SOURCES := $(SOURCEPREFIX)unit_slip_tests.cpp \
+	$(SOURCEPREFIX)unit_dsap_tests.cpp
+
+UNIT_OBJECTS := $(patsubst $(SOURCEPREFIX)%,                \
+                  $(BUILDPREFIX)%,                          \
+                  $(UNIT_SOURCES:.cpp=.o))
+
+# Internal headers of the library
+$(UNIT_OBJECTS): CFLAGS += -I$(MESH_LIB_FOLDER)wpc/include
+$(TARGET_UNIT_APP): LDFLAGS := -lgtest_main $(LDFLAGS)
 
 # Functions
 
@@ -86,7 +103,12 @@ endif
 .PHONY: all
 all: app
 
-app: $(TARGET_APP)
+app: $(TARGET_APP) $(TARGET_UNIT_APP)
+
+# Run the tests which don't need any device
+.PHONY: check
+check: $(TARGET_UNIT_APP)
+	$(TARGET_UNIT_APP)
 
 .PHONY: clean
 clean:
@@ -100,4 +122,7 @@ $(BUILDPREFIX)%.o: $(SOURCEPREFIX)%.cpp
 	$(call COMPILE,$@,$<)
 
 $(BUILDPREFIX)$(MAIN_APP): $(OBJECTS) $(MESH_LIB)
+	$(call LINK,$@,$^)
+
+$(TARGET_UNIT_APP): $(UNIT_OBJECTS) $(MESH_LIB)
 	$(call LINK,$@,$^)
