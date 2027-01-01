@@ -618,6 +618,9 @@ app_proto_res_e Proto_config_handle_set_config(wp_SetConfigReq *req,
     bool stop_stack = false;
     wp_SinkNewConfig * cfg = &req->config;
 
+    // The whole response is encoded, even when config is not filled below
+    *resp = (wp_SetConfigResp) wp_SetConfigResp_init_zero;
+
     // TODO: Add some sanity checks
 
     if (strcmp(cfg->sink_id, Common_get_sink_id()) != 0)
@@ -627,7 +630,7 @@ app_proto_res_e Proto_config_handle_set_config(wp_SetConfigReq *req,
         Common_Fill_response_header(&resp->header,
                                     req->header.req_id,
                                     wp_ErrorCode_INVALID_SINK_ID);
-        // Config reponse not filled in this case
+        // Config reponse left empty in this case
         return APP_RES_PROTO_OK;
     }
 
